@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام إدارة العيادة السنية - Dental ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ========== LOGIN PAGE ========== -->
+<div id="loginPage" class="login-page">
+  <div class="login-container">
+    <div class="login-logo">
+      <i class="fas fa-tooth"></i>
+      <h1>عيادة الأسنان</h1>
+      <p>نظام الإدارة المتكامل</p>
+    </div>
+    <form id="loginForm" class="login-form">
+      <div class="form-group">
+        <label><i class="fas fa-user"></i> اسم المستخدم</label>
+        <input type="text" id="loginUsername" placeholder="أدخل اسم المستخدم" value="admin">
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-lock"></i> كلمة المرور</label>
+        <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" value="1234">
+      </div>
+      <div id="loginError" class="login-error" style="display:none">
+        <i class="fas fa-exclamation-circle"></i> اسم المستخدم أو كلمة المرور غير صحيحة
+      </div>
+      <button type="submit" class="btn-login">
+        <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+      </button>
+    </form>
+    <div class="login-hint">
+      <small>المستخدم الافتراضي: admin | كلمة المرور: 1234</small>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="app" style="display:none">
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <i class="fas fa-tooth"></i>
+        <span class="sidebar-title">عيادة الأسنان</span>
+      </div>
+      <button id="sidebarToggle" class="sidebar-toggle">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar"><i class="fas fa-user-md"></i></div>
+      <div class="user-info">
+        <span class="user-name" id="currentUserName">د. أحمد محمد</span>
+        <span class="user-role">طبيب أسنان</span>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li class="nav-section-title">القائمة الرئيسية</li>
+      <li><a href="#" class="nav-link active" data-page="dashboard">
+        <i class="fas fa-th-large"></i><span>لوحة التحكم</span>
+      </a></li>
+      <li><a href="#" class="nav-link" data-page="patients">
+        <i class="fas fa-users"></i><span>المرضى</span>
+        <span class="badge" id="badgePatients">0</span>
+      </a></li>
+      <li><a href="#" class="nav-link" data-page="diagnosis">
+        <i class="fas fa-clipboard-list"></i><span>التشخيص</span>
+        <span class="badge" id="badgeDiagnosis">0</span>
+      </a></li>
+      <li><a href="#" class="nav-link" data-page="appointments">
+        <i class="fas fa-calendar-alt"></i><span>المواعيد</span>
+        <span class="badge" id="badgeAppointments">0</span>
+      </a></li>
+      <li><a href="#" class="nav-link" data-page="treatments">
+        <i class="fas fa-procedures"></i><span>أنواع العلاجات</span>
+      </a></li>
+      <li class="nav-section-title">المالية</li>
+      <li><a href="#" class="nav-link" data-page="billing">
+        <i class="fas fa-file-invoice-dollar"></i><span>الفواتير والمحاسبة</span>
+      </a></li>
+      <li><a href="#" class="nav-link" data-page="reports">
+        <i class="fas fa-chart-bar"></i><span>التقارير</span>
+      </a></li>
+      <li class="nav-section-title">الإعدادات</li>
+      <li><a href="#" class="nav-link" data-page="doctors">
+        <i class="fas fa-user-md"></i><span>الأطباء</span>
+      </a></li>
+      <li><a href="#" class="nav-link" data-page="settings">
+        <i class="fas fa-cog"></i><span>الإعدادات</span>
+      </a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <button onclick="logout()" class="btn-logout">
+        <i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div id="mainWrapper">
+
+    <!-- TOP BAR -->
+    <header id="topBar">
+      <div class="topbar-left">
+        <button id="menuToggle" class="menu-toggle">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="breadcrumb" id="breadcrumb">
+          <span><i class="fas fa-home"></i></span>
+          <span class="breadcrumb-current" id="pageTitle">لوحة التحكم</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" onclick="showPage('appointments')" title="مواعيد اليوم">
+          <i class="fas fa-calendar-day"></i>
+          <span class="btn-badge" id="todayApptCount">0</span>
+        </button>
+        <button class="topbar-btn" onclick="showPage('patients')" title="المرضى">
+          <i class="fas fa-users"></i>
+        </button>
+        <div class="topbar-user" onclick="showPage('settings')">
+          <i class="fas fa-user-circle"></i>
+          <span id="topbarUserName">د. أحمد</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <main id="pageContent">
+
+      <!-- ===== DASHBOARD PAGE ===== -->
+      <div id="page-dashboard" class="page">
+        <div class="page-header">
+          <h2>لوحة التحكم</h2>
+          <div class="page-date" id="currentDate"></div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+          <div class="stat-card blue">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statPatients">0</div>
+              <div class="stat-label">إجمالي المرضى</div>
+            </div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statTodayAppt">0</div>
+              <div class="stat-label">مواعيد اليوم</div>
+            </div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statPendingDiag">0</div>
+              <div class="stat-label">تشخيصات معلقة</div>
+            </div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+            <div class="stat-info">
+              <div class="stat-value" id="statRevenue">0</div>
+              <div class="stat-label">الإيرادات (ريال)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <h3>إجراءات سريعة</h3>
+          <div class="action-buttons">
+            <button class="action-btn blue" onclick="openModal('modalNewPatient')">
+              <i class="fas fa-user-plus"></i>
+              <span>إضافة مريض جديد</span>
+            </button>
+            <button class="action-btn green" onclick="openNewDiagnosisModal()">
+              <i class="fas fa-stethoscope"></i>
+              <span>تشخيص جديد</span>
+            </button>
+            <button class="action-btn orange" onclick="openNewAppointmentModal()">
+              <i class="fas fa-calendar-plus"></i>
+              <span>حجز موعد</span>
+            </button>
+            <button class="action-btn purple" onclick="showPage('billing')">
+              <i class="fas fa-receipt"></i>
+              <span>فاتورة جديدة</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+          <!-- Today's Appointments -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <h3><i class="fas fa-calendar-day"></i> مواعيد اليوم</h3>
+              <button class="btn-sm" onclick="showPage('appointments')">عرض الكل</button>
+            </div>
+            <div id="todayAppointmentsList" class="dashboard-list">
+              <div class="empty-state-sm"><i class="fas fa-calendar"></i><p>لا توجد مواعيد اليوم</p></div>
+            </div>
+          </div>
+
+          <!-- Recent Patients -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <h3><i class="fas fa-user-clock"></i> أحدث المرضى</h3>
+              <button class="btn-sm" onclick="showPage('patients')">عرض الكل</button>
+            </div>
+            <div id="recentPatientsList" class="dashboard-list">
+              <div class="empty-state-sm"><i class="fas fa-users"></i><p>لا يوجد مرضى</p></div>
+            </div>
+          </div>
+
+          <!-- Treatment Stats -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <h3><i class="fas fa-chart-pie"></i> إحصائيات العلاجات</h3>
+            </div>
+            <div id="treatmentStatsChart" class="treatment-stats-list"></div>
+          </div>
+
+          <!-- Upcoming Appointments -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <h3><i class="fas fa-clock"></i> مواعيد قادمة</h3>
+              <button class="btn-sm" onclick="showPage('appointments')">عرض الكل</button>
+            </div>
+            <div id="upcomingAppointmentsList" class="dashboard-list">
+              <div class="empty-state-sm"><i class="fas fa-calendar-alt"></i><p>لا توجد مواعيد قادمة</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PATIENTS PAGE ===== -->
+      <div id="page-patients" class="page" style="display:none">
+        <div class="page-header">
+          <h2><i class="fas fa-users"></i> المرضى</h2>
+          <button class="btn-primary" onclick="openModal('modalNewPatient')">
+            <i class="fas fa-user-plus"></i> إضافة مريض
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchPatients" placeholder="بحث بالاسم أو رقم الهاتف..." oninput="filterPatients()">
+          </div>
+          <select id="filterGender" onchange="filterPatients()">
+            <option value="">جميع الجنسيات</option>
+            <option value="ذكر">ذكر</option>
+            <option value="أنثى">أنثى</option>
+          </select>
+        </div>
+
+        <div class="data-table-container">
+          <table class="data-table" id="patientsTable">
+            <thead>
+              <tr>
+                <th>رقم المريض</th>
+                <th>الاسم</th>
+                <th>الجنس</th>
+                <th>العمر</th>
+                <th>رقم الهاتف</th>
+                <th>فصيلة الدم</th>
+                <th>تاريخ التسجيل</th>
+                <th>التشخيصات</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="patientsTbody">
+              <tr><td colspan="9" class="empty-row"><i class="fas fa-users"></i> لا يوجد مرضى مسجلون</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== DIAGNOSIS PAGE ===== -->
+      <div id="page-diagnosis" class="page" style="display:none">
+        <div class="page-header">
+          <h2><i class="fas fa-clipboard-list"></i> التشخيص</h2>
+          <button class="btn-primary" onclick="openNewDiagnosisModal()">
+            <i class="fas fa-plus"></i> تشخيص جديد
+          </button>
+        </div>
+
+        <div class="info-banner">
+          <i class="fas fa-info-circle"></i>
+          <strong>مهم:</strong> يجب إجراء التشخيص أولاً قبل حجز أي موعد أو إجراء أي علاج. التشخيص يشمل تحديد الأسنان المتضررة وموقع الالتهاب.
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchDiagnosis" placeholder="بحث بالمريض أو رقم التشخيص..." oninput="filterDiagnosis()">
+          </div>
+          <select id="filterDiagStatus" onchange="filterDiagnosis()">
+            <option value="">جميع الحالات</option>
+            <option value="pending">معلق</option>
+            <option value="treated">تحت العلاج</option>
+            <option value="completed">مكتمل</option>
+          </select>
+        </div>
+
+        <div class="data-table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>رقم التشخيص</th>
+                <th>المريض</th>
+                <th>تاريخ التشخيص</th>
+                <th>الأسنان المتضررة</th>
+                <th>نوع المشكلة</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="diagnosisTbody">
+              <tr><td colspan="7" class="empty-row"><i class="fas fa-clipboard"></i> لا توجد تشخيصات</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== APPOINTMENTS PAGE ===== -->
+      <div id="page-appointments" class="page" style="display:none">
+        <div class="page-header">
+          <h2><i class="fas fa-calendar-alt"></i> المواعيد</h2>
+          <button class="btn-primary" onclick="openNewAppointmentModal()">
+            <i class="fas fa-calendar-plus"></i> حجز موعد
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchAppointments" placeholder="بحث بالمريض أو نوع العلاج..." oninput="filterAppointments()">
+          </div>
+          <input type="date" id="filterApptDate" onchange="filterAppointments()">
+          <select id="filterApptStatus" onchange="filterAppointments()">
+            <option value="">جميع الحالات</option>
+            <option value="scheduled">مجدول</option>
+            <option value="completed">مكتمل</option>
+            <option value="cancelled">ملغي</option>
+          </select>
+        </div>
+
+        <div class="data-table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>رقم الموعد</th>
+                <th>المريض</th>
+                <th>نوع العلاج</th>
+                <th>الأسنان</th>
+                <th>التاريخ والوقت</th>
+                <th>الجلسة</th>
+                <th>الحالة</th>
+                <th>التكلفة</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="appointmentsTbody">
+              <tr><td colspan="9" class="empty-row"><i class="fas fa-calendar"></i> لا توجد مواعيد</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== TREATMENTS PAGE ===== -->
+      <div id="page-treatments" class="page" style="display:none">
+        <div class="page-header">
+          <h2><i class="fas fa-procedures"></i> أنواع العلاجات</h2>
+          <button class="btn-primary" onclick="openModal('modalNewTreatment')">
+            <i class="fas fa-plus"></i> إضافة علاج
+          </button>
+        </div>
+
+        <div class="treatment-cards" id="treatmentCardsList"></div>
+      </div>
+
+      <!-- ===== BILLING PAGE ===== -->
+      <div id="page-billing" class="page" style="display:none">
+        <div class="page-header">
+          <h2><i class="fas fa-file-invoice-dollar"></i> الفواتير والمحاسبة</h2>
+          <button class="btn-primary" onclick="openNewInvoiceModal()">
+            <i class="fas fa-plus"></i> فاتورة جديدة
+          </button>
+        </div>
+
+        <div class="billing-stats">
+          <div class="billing-stat">
+            <div class="billing-stat-value" id="billingTotal">0</div>
+            <div class="billing-stat-label">إجمالي الفواتير</div>
+          </div>
+          <div class="billing-stat green">
+            <div class="billing-stat-value" id="billingPaid">0</div>
+            <div class="billing-stat-label">المسدد (ريال)</div>
+          </div>
+          <div class="billing-stat red">
+            <div class="billing-stat-value" id="billingUnpaid">0</div>
+            <div class="billing-stat-label">المتبقي (ريال)</div>
+          </div>
+        </div>
+
+        <div class="data-table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>رقم الفاتورة</th>
+                <th>المريض</th>
+                <th>التاريخ</th>
+                <th>الخدمات</th>
+                <th>المبلغ الإجمالي</th>
+                <th>المدفوع</th>
+                <th>المتبقي</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="invoicesTbody">
+              <tr><td colspan="9" class="empty-row"><i class="fas fa-file-invoice"></i> لا توجد فواتير</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== REPORTS PAGE ===== -->
+      <div id="page-reports" class="page" style="display:none">
+        <div class="page-header">
+          <h2><i class="fas fa-chart-bar"></i> التقارير</h2>
+        </div>
+
+        <div class="reports-grid">
+          <div class="report-card">
+            <h3><i class="fas fa-chart-line"></i> تقرير المواعيد الشهري</h3>
+            <div class="report-chart" id="monthlyApptChart"></div>
+          </div>
+          <div class="report-card">
+            <h3><i class="fas fa-tooth"></i> توزيع العلاجات</h3>
+            <div id="treatmentDistChart" class="treatment-dist"></div>
+          </div>
+          <div class="report-card">
+            <h3><i class="fas fa-dollar-sign"></i> الإيرادات الشهرية</h3>
+            <div class="report-chart" id="revenueChart"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== DOCTORS PAGE ===== -->
+      <div id="page-doctors" class="page" style="display:none">
+        <div class="page-header">
+          <h2><i class="fas fa-user-md"></i> الأطباء</h2>
+          <button class="btn-primary" onclick="openModal('modalNewDoctor')">
+            <i class="fas fa-plus"></i> إضافة طبيب
+          </button>
+        </div>
+
+        <div class="doctor-cards" id="doctorCardsList"></div>
+      </div>
+
+      <!-- ===== SETTINGS PAGE ===== -->
+      <div id="page-settings" class="page" style="display:none">
+        <div class="page-header">
+          <h2><i class="fas fa-cog"></i> الإعدادات</h2>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3><i class="fas fa-clinic-medical"></i> بيانات العيادة</h3>
+            <div class="form-group">
+              <label>اسم العيادة</label>
+              <input type="text" id="clinicName" value="عيادة الأسنان المتكاملة">
+            </div>
+            <div class="form-group">
+              <label>رقم الهاتف</label>
+              <input type="text" id="clinicPhone" value="0501234567">
+            </div>
+            <div class="form-group">
+              <label>العنوان</label>
+              <input type="text" id="clinicAddress" value="الرياض، حي العليا">
+            </div>
+            <button class="btn-primary" onclick="saveSettings()">
+              <i class="fas fa-save"></i> حفظ الإعدادات
+            </button>
+          </div>
+
+          <div class="settings-card">
+            <h3><i class="fas fa-database"></i> إدارة البيانات</h3>
+            <p>تصدير أو استيراد بيانات النظام</p>
+            <div class="settings-actions">
+              <button class="btn-secondary" onclick="exportData()">
+                <i class="fas fa-download"></i> تصدير البيانات
+              </button>
+              <button class="btn-secondary" onclick="document.getElementById('importFile').click()">
+                <i class="fas fa-upload"></i> استيراد البيانات
+              </button>
+              <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+              <button class="btn-danger" onclick="confirmClearData()">
+                <i class="fas fa-trash"></i> مسح جميع البيانات
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3><i class="fas fa-user-lock"></i> إعدادات الحساب</h3>
+            <div class="form-group">
+              <label>اسم المستخدم</label>
+              <input type="text" id="settingsUsername" value="admin">
+            </div>
+            <div class="form-group">
+              <label>كلمة المرور الجديدة</label>
+              <input type="password" id="settingsPassword" placeholder="اتركه فارغاً إذا لم تريد التغيير">
+            </div>
+            <button class="btn-primary" onclick="saveAccountSettings()">
+              <i class="fas fa-save"></i> حفظ
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Modal: New Patient -->
+<div id="modalNewPatient" class="modal-overlay" style="display:none">
+  <div class="modal large">
+    <div class="modal-header">
+      <h3><i class="fas fa-user-plus"></i> تسجيل مريض جديد</h3>
+      <button class="modal-close" onclick="closeModal('modalNewPatient')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="formNewPatient">
+        <div class="form-grid two-col">
+          <div class="form-group">
+            <label>الاسم الكامل <span class="required">*</span></label>
+            <input type="text" id="patientName" required placeholder="أدخل الاسم الكامل">
+          </div>
+          <div class="form-group">
+            <label>رقم الهاتف <span class="required">*</span></label>
+            <input type="tel" id="patientPhone" required placeholder="05XXXXXXXX">
+          </div>
+          <div class="form-group">
+            <label>العمر <span class="required">*</span></label>
+            <input type="number" id="patientAge" required min="1" max="120" placeholder="العمر">
+          </div>
+          <div class="form-group">
+            <label>الجنس <span class="required">*</span></label>
+            <select id="patientGender" required>
+              <option value="">اختر...</option>
+              <option value="ذكر">ذكر</option>
+              <option value="أنثى">أنثى</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>فصيلة الدم</label>
+            <select id="patientBloodType">
+              <option value="">غير محدد</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="patientEmail" placeholder="example@email.com">
+          </div>
+          <div class="form-group full-width">
+            <label>العنوان</label>
+            <input type="text" id="patientAddress" placeholder="العنوان الكامل">
+          </div>
+          <div class="form-group full-width">
+            <label>الحساسية من الأدوية</label>
+            <input type="text" id="patientAllergies" placeholder="مثال: بنسلين، إيبوبروفين">
+          </div>
+          <div class="form-group full-width">
+            <label>التاريخ المرضي</label>
+            <textarea id="patientMedHistory" rows="3" placeholder="الأمراض المزمنة، العمليات السابقة، الأدوية الحالية..."></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalNewPatient')">إلغاء</button>
+      <button class="btn-primary" onclick="saveNewPatient()">
+        <i class="fas fa-save"></i> حفظ المريض
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: View Patient -->
+<div id="modalViewPatient" class="modal-overlay" style="display:none">
+  <div class="modal xlarge">
+    <div class="modal-header">
+      <h3 id="viewPatientTitle"><i class="fas fa-user"></i> ملف المريض</h3>
+      <button class="modal-close" onclick="closeModal('modalViewPatient')">&times;</button>
+    </div>
+    <div class="modal-body" id="viewPatientBody"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalViewPatient')">إغلاق</button>
+      <button class="btn-success" onclick="openDiagnosisForPatient(currentPatientId)">
+        <i class="fas fa-stethoscope"></i> تشخيص جديد
+      </button>
+      <button class="btn-primary" onclick="openAppointmentForPatient(currentPatientId)">
+        <i class="fas fa-calendar-plus"></i> حجز موعد
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: New Diagnosis with Dental Chart -->
+<div id="modalNewDiagnosis" class="modal-overlay" style="display:none">
+  <div class="modal xlarge">
+    <div class="modal-header">
+      <h3><i class="fas fa-stethoscope"></i> إنشاء تشخيص جديد</h3>
+      <button class="modal-close" onclick="closeModal('modalNewDiagnosis')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="diagnosis-layout">
+        <!-- Left: Patient & Info -->
+        <div class="diagnosis-left">
+          <div class="form-group">
+            <label>اختر المريض <span class="required">*</span></label>
+            <select id="diagPatientSelect" required onchange="onDiagPatientChange()">
+              <option value="">-- اختر المريض --</option>
+            </select>
+          </div>
+          <div id="diagPatientInfo" class="patient-info-box" style="display:none"></div>
+
+          <div class="form-group">
+            <label>تاريخ التشخيص</label>
+            <input type="date" id="diagDate">
+          </div>
+
+          <!-- Selected Teeth List -->
+          <div class="selected-teeth-panel">
+            <h4><i class="fas fa-tooth"></i> الأسنان المحددة</h4>
+            <div id="selectedTeethList" class="selected-teeth-list">
+              <p class="empty-hint">انقر على الأسنان في الرسم للتحديد</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>ملاحظات التشخيص العامة</label>
+            <textarea id="diagNotes" rows="4" placeholder="أدخل ملاحظات التشخيص العامة..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>هل تحتاج إلى أشعة؟</label>
+            <div class="radio-group">
+              <label><input type="radio" name="xray" value="yes"> نعم</label>
+              <label><input type="radio" name="xray" value="no" checked> لا</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Dental Chart -->
+        <div class="diagnosis-right">
+          <h4 class="chart-title"><i class="fas fa-teeth"></i> خريطة الأسنان - انقر لتحديد وتحديد الحالة</h4>
+
+          <!-- Condition Legend -->
+          <div class="condition-legend">
+            <span class="legend-item" style="--c:#28a745">سليم</span>
+            <span class="legend-item" style="--c:#dc3545">ملتهب</span>
+            <span class="legend-item" style="--c:#6f4e37">تسوس</span>
+            <span class="legend-item" style="--c:#007bff">محشو</span>
+            <span class="legend-item" style="--c:#ffc107">تاج</span>
+            <span class="legend-item" style="--c:#6c757d">مخلوع</span>
+            <span class="legend-item" style="--c:#fd7e14">يحتاج علاج</span>
+          </div>
+
+          <!-- Dental Chart SVG -->
+          <div class="dental-chart-container">
+            <div class="jaw-label upper-label">الفك العلوي</div>
+            <div class="dental-chart" id="dentalChart">
+              <!-- Generated by JS -->
+            </div>
+            <div class="jaw-label lower-label">الفك السفلي</div>
+          </div>
+
+          <!-- Tooth Detail Panel -->
+          <div id="toothDetailPanel" class="tooth-detail-panel" style="display:none">
+            <h4>السن رقم: <span id="selectedToothNum"></span></h4>
+            <div class="form-group">
+              <label>حالة السن</label>
+              <select id="toothConditionSelect" onchange="updateSelectedTooth()">
+                <option value="healthy">سليم</option>
+                <option value="inflamed">ملتهب</option>
+                <option value="decayed">تسوس/نخر</option>
+                <option value="filled">محشو</option>
+                <option value="crown">تاج</option>
+                <option value="extracted">مخلوع</option>
+                <option value="needsTreatment">يحتاج علاج</option>
+              </select>
+            </div>
+            <div class="form-group" id="inflammationLocationGroup">
+              <label>موقع الالتهاب/المشكلة</label>
+              <div class="surface-selector">
+                <div class="tooth-surfaces-grid">
+                  <button type="button" class="surface-btn" data-surface="mesial" onclick="toggleSurface('mesial')">أمامي</button>
+                  <button type="button" class="surface-btn" data-surface="occlusal" onclick="toggleSurface('occlusal')">سطحي</button>
+                  <button type="button" class="surface-btn" data-surface="distal" onclick="toggleSurface('distal')">خلفي</button>
+                  <button type="button" class="surface-btn" data-surface="buccal" onclick="toggleSurface('buccal')">خدي</button>
+                  <button type="button" class="surface-btn" data-surface="lingual" onclick="toggleSurface('lingual')">لساني</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>ملاحظات إضافية</label>
+              <input type="text" id="toothNoteInput" placeholder="وصف المشكلة..." onchange="updateSelectedTooth()">
+            </div>
+            <button class="btn-sm btn-success" onclick="confirmToothSelection()">
+              <i class="fas fa-check"></i> تأكيد
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalNewDiagnosis')">إلغاء</button>
+      <button class="btn-primary" onclick="saveDiagnosis()">
+        <i class="fas fa-save"></i> حفظ التشخيص
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: View Diagnosis -->
+<div id="modalViewDiagnosis" class="modal-overlay" style="display:none">
+  <div class="modal xlarge">
+    <div class="modal-header">
+      <h3 id="viewDiagTitle"><i class="fas fa-clipboard-list"></i> تفاصيل التشخيص</h3>
+      <button class="modal-close" onclick="closeModal('modalViewDiagnosis')">&times;</button>
+    </div>
+    <div class="modal-body" id="viewDiagBody"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalViewDiagnosis')">إغلاق</button>
+      <button class="btn-primary" id="bookFromDiagBtn" onclick="bookAppointmentFromDiagnosis()">
+        <i class="fas fa-calendar-plus"></i> حجز موعد من هذا التشخيص
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: New Appointment -->
+<div id="modalNewAppointment" class="modal-overlay" style="display:none">
+  <div class="modal large">
+    <div class="modal-header">
+      <h3><i class="fas fa-calendar-plus"></i> حجز موعد جديد</h3>
+      <button class="modal-close" onclick="closeModal('modalNewAppointment')">&times;</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="warning-banner" id="apptNoDiagWarning" style="display:none">
+        <i class="fas fa-exclamation-triangle"></i>
+        <strong>تنبيه:</strong> يجب إجراء تشخيص أولاً قبل حجز الموعد. الرجاء إنشاء تشخيص للمريض المحدد.
+        <button class="btn-sm btn-warning" onclick="closeModal('modalNewAppointment'); openNewDiagnosisModal()">إنشاء تشخيص</button>
+      </div>
+
+      <form id="formNewAppointment">
+        <div class="form-grid two-col">
+          <div class="form-group">
+            <label>المريض <span class="required">*</span></label>
+            <select id="apptPatientSelect" required onchange="onApptPatientChange()">
+              <option value="">-- اختر المريض --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>التشخيص المرجعي <span class="required">*</span></label>
+            <select id="apptDiagnosisSelect" required onchange="onApptDiagnosisChange()">
+              <option value="">-- اختر التشخيص --</option>
+            </select>
+          </div>
+          <div class="form-group full-width" id="apptTeethGroup">
+            <label>الأسنان المراد علاجها (من التشخيص)</label>
+            <div id="apptTeethList" class="teeth-chips"></div>
+          </div>
+          <div class="form-group">
+            <label>نوع العلاج <span class="required">*</span></label>
+            <select id="apptTreatmentType" required onchange="onTreatmentTypeChange()">
+              <option value="">-- اختر نوع العلاج --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>الطبيب المعالج</label>
+            <select id="apptDoctor">
+              <option value="">-- اختر الطبيب --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>تاريخ الموعد <span class="required">*</span></label>
+            <input type="date" id="apptDate" required>
+          </div>
+          <div class="form-group">
+            <label>وقت الموعد <span class="required">*</span></label>
+            <input type="time" id="apptTime" required value="09:00">
+          </div>
+        </div>
+
+        <!-- Session Info Box -->
+        <div id="sessionInfoBox" class="session-info-box" style="display:none">
+          <div class="session-info-grid">
+            <div class="session-stat">
+              <div class="session-stat-label">عدد الجلسات الكلي</div>
+              <div class="session-stat-value" id="sessionTotal">-</div>
+            </div>
+            <div class="session-stat">
+              <div class="session-stat-label">مدة كل جلسة</div>
+              <div class="session-stat-value" id="sessionDuration">-</div>
+            </div>
+            <div class="session-stat">
+              <div class="session-stat-label">التكلفة الإجمالية</div>
+              <div class="session-stat-value" id="sessionCost">-</div>
+            </div>
+            <div class="session-stat">
+              <div class="session-stat-label">رقم الجلسة الحالية</div>
+              <div class="session-stat-value" id="sessionCurrent">1</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label>ملاحظات</label>
+          <textarea id="apptNotes" rows="3" placeholder="أي ملاحظات إضافية..."></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalNewAppointment')">إلغاء</button>
+      <button class="btn-primary" onclick="saveNewAppointment()">
+        <i class="fas fa-save"></i> حجز الموعد
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: View Appointment -->
+<div id="modalViewAppointment" class="modal-overlay" style="display:none">
+  <div class="modal large">
+    <div class="modal-header">
+      <h3 id="viewApptTitle"><i class="fas fa-calendar"></i> تفاصيل الموعد</h3>
+      <button class="modal-close" onclick="closeModal('modalViewAppointment')">&times;</button>
+    </div>
+    <div class="modal-body" id="viewApptBody"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalViewAppointment')">إغلاق</button>
+      <button class="btn-danger" id="cancelApptBtn">
+        <i class="fas fa-times"></i> إلغاء الموعد
+      </button>
+      <button class="btn-success" id="completeApptBtn">
+        <i class="fas fa-check"></i> تم الاكتمال
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: New Treatment Type -->
+<div id="modalNewTreatment" class="modal-overlay" style="display:none">
+  <div class="modal medium">
+    <div class="modal-header">
+      <h3><i class="fas fa-procedures"></i> إضافة نوع علاج جديد</h3>
+      <button class="modal-close" onclick="closeModal('modalNewTreatment')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="formNewTreatment">
+        <div class="form-group">
+          <label>اسم العلاج <span class="required">*</span></label>
+          <input type="text" id="treatName" required placeholder="مثال: علاج العصب">
+        </div>
+        <div class="form-grid two-col">
+          <div class="form-group">
+            <label>عدد الجلسات المطلوبة <span class="required">*</span></label>
+            <input type="number" id="treatSessions" required min="1" value="1">
+          </div>
+          <div class="form-group">
+            <label>مدة الجلسة (دقيقة)</label>
+            <input type="number" id="treatDuration" min="15" value="60">
+          </div>
+          <div class="form-group">
+            <label>التكلفة الإجمالية (ريال)</label>
+            <input type="number" id="treatCost" min="0" value="0">
+          </div>
+          <div class="form-group">
+            <label>أيقونة</label>
+            <select id="treatIcon">
+              <option value="fa-tooth">🦷 سن</option>
+              <option value="fa-syringe">💉 حقنة</option>
+              <option value="fa-x-ray">🩻 أشعة</option>
+              <option value="fa-procedures">🏥 إجراء</option>
+              <option value="fa-band-aid">🩹 ضماد</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>وصف العلاج</label>
+          <textarea id="treatDesc" rows="3" placeholder="وصف مختصر للعلاج..."></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalNewTreatment')">إلغاء</button>
+      <button class="btn-primary" onclick="saveNewTreatment()">
+        <i class="fas fa-save"></i> حفظ
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: New Invoice -->
+<div id="modalNewInvoice" class="modal-overlay" style="display:none">
+  <div class="modal large">
+    <div class="modal-header">
+      <h3><i class="fas fa-file-invoice-dollar"></i> إنشاء فاتورة جديدة</h3>
+      <button class="modal-close" onclick="closeModal('modalNewInvoice')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid two-col">
+        <div class="form-group">
+          <label>المريض <span class="required">*</span></label>
+          <select id="invoicePatient" required onchange="loadPatientAppointmentsForInvoice()">
+            <option value="">-- اختر المريض --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>تاريخ الفاتورة</label>
+          <input type="date" id="invoiceDate">
+        </div>
+      </div>
+      <div id="invoiceAppointmentsList"></div>
+      <div class="invoice-total-row">
+        <div>
+          <div class="form-group">
+            <label>الخصم</label>
+            <input type="number" id="invoiceDiscount" min="0" value="0" onchange="calcInvoiceTotal()">
+          </div>
+          <div class="form-group">
+            <label>المبلغ المدفوع</label>
+            <input type="number" id="invoicePaid" min="0" value="0">
+          </div>
+        </div>
+        <div class="invoice-total-display">
+          <div>المجموع: <strong id="invoiceTotalDisplay">0</strong> ريال</div>
+          <div>الصافي: <strong id="invoiceNetDisplay">0</strong> ريال</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ملاحظات</label>
+        <textarea id="invoiceNotes" rows="2" placeholder="ملاحظات الفاتورة..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalNewInvoice')">إلغاء</button>
+      <button class="btn-primary" onclick="saveNewInvoice()">
+        <i class="fas fa-save"></i> إنشاء الفاتورة
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: New Doctor -->
+<div id="modalNewDoctor" class="modal-overlay" style="display:none">
+  <div class="modal medium">
+    <div class="modal-header">
+      <h3><i class="fas fa-user-md"></i> إضافة طبيب جديد</h3>
+      <button class="modal-close" onclick="closeModal('modalNewDoctor')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>اسم الطبيب <span class="required">*</span></label>
+        <input type="text" id="doctorName" required placeholder="د. الاسم الكامل">
+      </div>
+      <div class="form-grid two-col">
+        <div class="form-group">
+          <label>التخصص</label>
+          <select id="doctorSpecialty">
+            <option value="طبيب أسنان عام">طبيب أسنان عام</option>
+            <option value="تقويم الأسنان">تقويم الأسنان</option>
+            <option value="جراحة الفم">جراحة الفم</option>
+            <option value="علاج الجذور">علاج الجذور</option>
+            <option value="أسنان الأطفال">أسنان الأطفال</option>
+            <option value="زراعة الأسنان">زراعة الأسنان</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>رقم الهاتف</label>
+          <input type="tel" id="doctorPhone" placeholder="05XXXXXXXX">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalNewDoctor')">إلغاء</button>
+      <button class="btn-primary" onclick="saveNewDoctor()">
+        <i class="fas fa-save"></i> حفظ
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast" style="display:none">
+  <span id="toastIcon"></span>
+  <span id="toastMsg"></span>
+</div>
+
+<!-- Confirm Dialog -->
+<div id="confirmDialog" class="modal-overlay" style="display:none">
+  <div class="modal small">
+    <div class="modal-header">
+      <h3 id="confirmTitle">تأكيد</h3>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('confirmDialog')">إلغاء</button>
+      <button class="btn-danger" id="confirmOkBtn">تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
