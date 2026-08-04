@@ -128,11 +128,23 @@ function logout() {
 // ============ NAVIGATION ============
 
 function toggleSidebar() {
-  document.getElementById('sidebar').classList.toggle('collapsed');
-  document.body.classList.toggle('sidebar-collapsed');
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  if (window.innerWidth <= 900) {
+    const isOpen = sidebar.classList.toggle('open');
+    if (backdrop) backdrop.classList.toggle('show', isOpen);
+  }
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  if (backdrop) backdrop.classList.remove('show');
 }
 
 function showPage(page) {
+  if (window.innerWidth <= 900) closeSidebar();
+
   document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
   const target = document.getElementById(`page-${page}`);
   if (target) { target.style.display = 'block'; }
@@ -140,6 +152,10 @@ function showPage(page) {
   document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
   const activeLink = document.querySelector(`.nav-link[data-page="${page}"]`);
   if (activeLink) activeLink.classList.add('active');
+
+  document.querySelectorAll('#mobileNav .mob-nav-btn[data-page]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.page === page);
+  });
 
   const titles = {
     dashboard: 'لوحة التحكم', patients: 'المرضى', diagnosis: 'التشخيص',

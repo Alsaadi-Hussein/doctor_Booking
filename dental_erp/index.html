@@ -535,6 +535,28 @@
 
     </main>
   </div>
+
+  <!-- Sidebar overlay backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+  <!-- Mobile bottom nav (≤600px only via CSS) -->
+  <div id="mobileNav">
+    <button class="mob-nav-btn" data-page="dashboard" onclick="showPage('dashboard')">
+      <i class="fas fa-th-large"></i><span>الرئيسية</span>
+    </button>
+    <button class="mob-nav-btn" data-page="patients" onclick="showPage('patients')">
+      <i class="fas fa-users"></i><span>المرضى</span>
+    </button>
+    <button class="mob-nav-btn" data-page="diagnosis" onclick="showPage('diagnosis')">
+      <i class="fas fa-clipboard-list"></i><span>التشخيص</span>
+    </button>
+    <button class="mob-nav-btn" data-page="appointments" onclick="showPage('appointments')">
+      <i class="fas fa-calendar-alt"></i><span>المواعيد</span>
+    </button>
+    <button class="mob-nav-btn" onclick="toggleSidebar()">
+      <i class="fas fa-bars"></i><span>المزيد</span>
+    </button>
+  </div>
 </div>
 
 <!-- ==================== MODALS ==================== -->
